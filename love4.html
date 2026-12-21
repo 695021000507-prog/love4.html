@@ -1,0 +1,1078 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>เป็นแฟนกันนะ 💙</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@300;400;500;600;700&family=Prompt:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Noto Sans Thai"', '"Prompt"', 'sans-serif'],
+            display: ['"Prompt"', '"Noto Sans Thai"', 'sans-serif'],
+          },
+          colors: {
+            ice: '#EBF8FF',
+            skysoft: '#BAE6FD',
+            azure: '#0284C7',
+            deepblue: '#0369A1',
+          },
+        },
+      },
+    };
+  </script>
+
+  <style>
+    body {
+      font-family: 'Noto Sans Thai', 'Prompt', sans-serif;
+      background: radial-gradient(circle at 15% 15%, #e0f2fe 0%, transparent 45%),
+                  radial-gradient(circle at 85% 20%, #bae6fd 0%, transparent 45%),
+                  linear-gradient(160deg, #f0f9ff 0%, #e0f2fe 48%, #cffafe 100%);
+      min-height: 100vh;
+      overflow-x: hidden;
+      color: #0f172a;
+    }
+
+    .floating-hearts {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      overflow: hidden;
+      z-index: 0;
+    }
+
+    .heart-particle {
+      position: absolute;
+      bottom: -40px;
+      animation: floatUp linear infinite;
+      opacity: 0;
+      filter: drop-shadow(0 4px 10px rgba(2, 132, 199, 0.18));
+    }
+
+    @keyframes floatUp {
+      0% { transform: translateY(0) translateX(0) scale(0.75) rotate(-8deg); opacity: 0; }
+      12% { opacity: 0.85; }
+      50% { transform: translateY(-50vh) translateX(18px) scale(1) rotate(8deg); opacity: 0.7; }
+      90% { opacity: 0.35; }
+      100% { transform: translateY(-108vh) translateX(-14px) scale(0.9) rotate(-6deg); opacity: 0; }
+    }
+
+    .glass-card {
+      background: rgba(255, 255, 255, 0.82);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid rgba(255, 255, 255, 0.9);
+      box-shadow: 0 20px 50px -15px rgba(2, 132, 199, 0.18),
+                  inset 0 1px 0 rgba(255, 255, 255, 0.85);
+    }
+
+    @keyframes gentlePulse {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.08); }
+    }
+    .pulse-heart {
+      animation: gentlePulse 2.4s ease-in-out infinite;
+    }
+
+    .envelope-flap {
+      transform-origin: top center;
+      transition: transform 0.65s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+    .envelope-open .envelope-flap {
+      transform: rotateX(175deg);
+    }
+
+    #confettiCanvas {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 60;
+    }
+
+    .dodge-btn {
+      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.2s ease;
+    }
+
+    @keyframes fadeSlideIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .fade-slide-in {
+      animation: fadeSlideIn 0.38s ease forwards;
+    }
+
+    @keyframes scanLaser {
+      0% { top: 10%; opacity: 0.2; }
+      50% { top: 86%; opacity: 1; }
+      100% { top: 10%; opacity: 0.2; }
+    }
+    .scan-laser-line {
+      position: absolute;
+      left: 12%;
+      right: 12%;
+      height: 3px;
+      border-radius: 9999px;
+      background: linear-gradient(90deg, transparent, #22d3ee, #0284c7, #22d3ee, transparent);
+      box-shadow: 0 0 14px rgba(34, 211, 238, 0.9);
+      animation: scanLaser 1.6s ease-in-out infinite;
+      pointer-events: none;
+    }
+
+    .progress-ring-circle {
+      transition: stroke-dashoffset 0.08s linear, stroke 0.25s ease;
+      transform: rotate(-90deg);
+      transform-origin: 50% 50%;
+    }
+  </style>
+</head>
+<body class="relative antialiased selection:bg-sky-200 selection:text-sky-900">
+  <canvas id="confettiCanvas"></canvas>
+  <div id="floatingHearts" class="floating-hearts" aria-hidden="true"></div>
+
+  <!-- แจ้งเตือน Toast -->
+  <div id="toast" class="fixed top-5 left-1/2 -translate-x-1/2 z-[10010] pointer-events-none opacity-0 transition-all duration-300 -translate-y-3">
+    <div class="px-5 py-2.5 rounded-full bg-sky-900/90 text-white text-sm font-medium shadow-lg backdrop-blur-md">
+      <span id="toastText">บันทึกเรียบร้อยแล้ว 💙</span>
+    </div>
+  </div>
+
+  <!-- ประตูสแกนนิ้ว (ไม่มีปุ่มแก้ไขข้อความแล้ว) -->
+  <div id="fingerprintGate" class="fixed inset-0 z-40 flex items-center justify-center p-4 bg-sky-950/25 backdrop-blur-md transition-opacity duration-500">
+    <section class="glass-card w-full max-w-md rounded-3xl p-6 sm:p-8 text-center space-y-6 relative overflow-hidden">
+      <div class="w-40 h-40 rounded-full bg-cyan-300/30 blur-3xl -top-12 -right-12 absolute pointer-events-none"></div>
+      <div class="space-y-2 relative z-10">
+        <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-sky-100 text-sky-700 text-xs font-semibold">
+          🔒 Biometric Love Lock
+        </span>
+        <h2 id="displayGateTitle" class="font-display text-2xl sm:text-3xl font-bold text-slate-800">
+          สแกนนิ้วเพื่อเปิดจดหมายรัก
+        </h2>
+        <p id="displayGateDesc" class="text-slate-600 text-xs sm:text-sm leading-relaxed">
+          กดค้างที่ลายนิ้วมือด้านล่างเพื่อยืนยันตัวตนของคนพิเศษ 💙
+        </p>
+      </div>
+
+      <div class="relative flex items-center justify-center mx-auto w-44 h-44 select-none touch-none">
+        <svg class="w-44 h-44" viewBox="0 0 160 160" aria-hidden="true">
+          <circle cx="80" cy="80" r="68" fill="none" stroke="#bae6fd" stroke-width="8" opacity="0.55" />
+          <circle
+            id="scanProgressCircle"
+            class="progress-ring-circle"
+            cx="80"
+            cy="80"
+            r="68"
+            fill="none"
+            stroke="#0284c7"
+            stroke-width="8"
+            stroke-linecap="round"
+            stroke-dasharray="427.26"
+            stroke-dashoffset="427.26"
+          />
+        </svg>
+
+        <button
+          id="fingerprintHoldBtn"
+          type="button"
+          class="absolute inset-4 rounded-full bg-gradient-to-br from-white via-sky-50 to-cyan-100 border border-sky-200 shadow-lg flex items-center justify-center overflow-hidden cursor-pointer active:scale-95 transition-transform"
+          aria-label="กดค้างเพื่อสแกนลายนิ้วมือ"
+        >
+          <svg id="fingerprintSvg" class="w-24 h-24 text-sky-600 transition-colors duration-300" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" viewBox="0 0 64 64">
+            <path d="M20 52c0-11 4-20 12-20s12 9 12 20" />
+            <path d="M14 48c0-15 7-26 18-26s18 11 18 26" />
+            <path d="M26 54c0-7 2-12 6-12s6 5 6 12" />
+            <path d="M10 40c2-17 11-28 22-28s20 11 22 28" />
+            <path d="M18 20c3-5 8-8 14-8" />
+            <path d="M32 56v-6" />
+            <path d="M46 20c3 5 5 11 6 18" />
+          </svg>
+          <div id="scanLaser" class="scan-laser-line hidden"></div>
+        </button>
+      </div>
+
+      <div class="space-y-1">
+        <div id="scanStatusText" class="text-sm font-semibold text-sky-800">พร้อมสแกน (0%)</div>
+        <p class="text-xs text-slate-500">รองรับทั้งทัชสกรีนบนมือถือและคลิกค้างบนคอมพิวเตอร์</p>
+      </div>
+
+      <div class="flex flex-wrap items-center justify-center gap-2 pt-1">
+        <button id="quickUnlockBtn" type="button" class="px-4 py-2 rounded-xl bg-sky-100 hover:bg-sky-200 text-sky-800 text-xs sm:text-sm font-medium transition cursor-pointer">
+          ปลดล็อกด่วน ✨
+        </button>
+        <button id="retryScanBtn" type="button" class="px-4 py-2 rounded-xl bg-white/90 hover:bg-sky-50 text-slate-600 border border-sky-200 text-xs sm:text-sm font-medium transition cursor-pointer">
+          ลองใหม่
+        </button>
+      </div>
+    </section>
+  </div>
+
+  <!-- คอนเทนเนอร์หลัก -->
+  <main id="mainContent" class="relative z-10 max-w-3xl mx-auto px-4 sm:px-6 py-8 sm:py-12 space-y-8 transition-all duration-500">
+    <!-- แถบด้านบน -->
+    <div class="flex flex-wrap items-center justify-between gap-2">
+      <span class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/80 border border-sky-200 text-sky-700 text-xs sm:text-sm font-medium shadow-sm">
+        <span class="w-2 h-2 rounded-full bg-sky-500 animate-ping"></span>
+        โหมดท้องฟ้าสีครามแสนอบอุ่น
+      </span>
+
+      <div class="flex items-center gap-2">
+        <button id="lockAgainBtn" type="button" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-white/90 hover:bg-sky-50 text-sky-700 border border-sky-200 text-xs sm:text-sm font-medium shadow-sm transition active:scale-95 cursor-pointer">
+          🔒 ล็อกใหม่
+        </button>
+        <button id="openCustomizeBtn" type="button" class="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-white/90 hover:bg-sky-50 text-sky-700 border border-sky-200 text-xs sm:text-sm font-medium shadow-sm transition active:scale-95 cursor-pointer">
+          🔐 แก้ไข (เฉพาะผู้สร้าง)
+        </button>
+      </div>
+    </div>
+
+    <!-- ส่วนหัวและคำขอเป็นแฟน -->
+    <section class="glass-card rounded-3xl p-6 sm:p-10 text-center relative overflow-hidden">
+      <div class="w-48 h-48 rounded-full bg-sky-300/30 blur-3xl absolute -top-14 -left-14 pointer-events-none"></div>
+      <div class="w-56 h-56 rounded-full bg-cyan-200/35 blur-3xl absolute -bottom-16 -right-16 pointer-events-none"></div>
+
+      <div class="relative z-10 space-y-5">
+        <div class="inline-flex items-center justify-center w-20 h-20 rounded-3xl bg-gradient-to-br from-sky-100 to-sky-200 border border-white shadow-inner mx-auto pulse-heart">
+          <span class="text-4xl sm:text-5xl" role="img" aria-label="หัวใจสีฟ้า">💙</span>
+        </div>
+
+        <p class="text-sm sm:text-base text-sky-700 font-medium">
+          ถึง <span id="displayRecipient" class="font-bold underline decoration-sky-300 decoration-2 underline-offset-4">คนพิเศษของเค้า</span>
+        </p>
+
+        <h1 id="displayHeadline" class="font-display text-3xl sm:text-5xl font-bold tracking-tight text-slate-800 leading-tight">
+          เป็นแฟนกันนะ 💙
+        </h1>
+
+        <p id="displaySubheadline" class="max-w-xl mx-auto text-slate-600 text-sm sm:text-base leading-relaxed">
+          ตั้งแต่มีเธอเข้ามาในวันธรรมดา ท้องฟ้าของเค้าก็สดใสขึ้นทุกวันเลย อยากชวนเธอมาเดินข้างๆ กันไปนานๆ นะ
+        </p>
+
+        <div id="actionButtons" class="pt-3 flex flex-col sm:flex-row items-center justify-center gap-4 min-h-[120px] relative">
+          <button id="acceptBtn" type="button" class="w-full sm:w-auto px-9 py-3.5 rounded-2xl bg-gradient-to-r from-sky-500 via-blue-500 to-cyan-500 hover:from-sky-600 hover:to-cyan-600 text-white font-semibold text-base sm:text-lg shadow-lg shadow-sky-500/30 transition transform hover:-translate-y-0.5 active:scale-95 cursor-pointer">
+            ตกลง 💙
+          </button>
+
+          <button id="maybeBtn" type="button" class="dodge-btn w-full sm:w-auto px-7 py-3.5 rounded-2xl bg-white/90 hover:bg-sky-50 text-sky-800 border border-sky-200 font-medium text-base shadow-sm cursor-pointer">
+            ขอคิดดูก่อน
+          </button>
+        </div>
+
+        <div id="celebrationBox" class="hidden pt-2 fade-slide-in">
+          <div class="rounded-2xl bg-gradient-to-br from-sky-500 to-cyan-600 text-white p-6 sm:p-8 shadow-xl shadow-sky-500/25 space-y-3">
+            <div class="text-4xl">🩵🎉💙</div>
+            <h2 id="displayCelebrateTitle" class="font-display text-2xl sm:text-3xl font-bold">เย้! เราเป็นแฟนกันแล้วนะ</h2>
+            <p id="displayCelebrateBody" class="text-sky-50 text-sm sm:text-base max-w-lg mx-auto leading-relaxed">
+              ขอบคุณที่ให้โอกาสเค้าได้ดูแลเธอ นับจากวันนี้ไปมีอะไรเล่าให้ฟังได้เสมอเลยนะ รักเธอที่สุด 💙
+            </p>
+            <div class="pt-2 flex flex-wrap justify-center gap-3">
+              <button id="replayConfettiBtn" type="button" class="px-5 py-2 rounded-xl bg-white/20 hover:bg-white/30 text-white text-sm font-medium backdrop-blur-sm transition cursor-pointer">
+                ปล่อยหัวใจอีกรอบ ✨
+              </button>
+              <button id="resetProposalBtn" type="button" class="px-5 py-2 rounded-xl bg-white text-sky-700 hover:bg-sky-50 text-sm font-semibold transition cursor-pointer">
+                ย้อนกลับไปหน้าคำขอ
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ส่วนจดหมายรัก -->
+    <section class="glass-card rounded-3xl p-6 sm:p-8 space-y-6">
+      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 border-b border-sky-100 pb-4">
+        <div>
+          <span class="text-xs font-semibold uppercase tracking-wider text-sky-600">Love Letter</span>
+          <h2 id="displaySectionTitle" class="font-display text-xl sm:text-2xl font-bold text-slate-800">
+            ข้อความดีๆ ที่อยากให้เธออ่าน
+          </h2>
+        </div>
+
+        <button id="toggleEnvelopeBtn" type="button" class="inline-flex items-center justify-center gap-2 px-4 py-2 rounded-xl bg-sky-100 hover:bg-sky-200 text-sky-800 text-sm font-medium transition cursor-pointer self-start sm:self-auto">
+          <span id="envelopeBtnIcon">✉️</span>
+          <span id="envelopeBtnText">เปิดซองจดหมาย</span>
+        </button>
+      </div>
+
+      <div id="envelopeWrapper" class="relative mx-auto max-w-md pt-4 pb-2">
+        <div id="envelopeCard" class="relative rounded-2xl bg-gradient-to-b from-sky-200 to-sky-300 border border-sky-300/80 shadow-md p-6 text-center cursor-pointer transition hover:shadow-lg">
+          <div class="envelope-flap absolute inset-x-0 top-0 h-24 bg-gradient-to-b from-sky-400 to-sky-300 rounded-t-2xl border-b border-sky-200/70 flex items-center justify-center z-20">
+            <span class="w-10 h-10 rounded-full bg-white text-sky-600 flex items-center justify-center shadow-sm text-lg">💙</span>
+          </div>
+          <div class="relative z-10 pt-12 space-y-1">
+            <p id="displayEnvelopeTitle" class="text-sky-900 font-semibold text-base">จดหมายลับสีฟ้าถึงเธอ</p>
+            <p id="displayEnvelopeSubtitle" class="text-sky-800/80 text-xs sm:text-sm">แตะเพื่อเปิดอ่านข้อความข้างในได้เลย</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap gap-2" role="tablist" aria-label="หมวดข้อความ">
+        <button type="button" data-tab="feeling" class="letter-tab px-4 py-2 rounded-xl text-sm font-medium transition cursor-pointer bg-sky-600 text-white shadow-sm">
+          ความรู้สึก
+        </button>
+        <button type="button" data-tab="support" class="letter-tab px-4 py-2 rounded-xl text-sm font-medium transition cursor-pointer bg-sky-50 text-sky-700 hover:bg-sky-100">
+          กำลังใจ
+        </button>
+        <button type="button" data-tab="memories" class="letter-tab px-4 py-2 rounded-xl text-sm font-medium transition cursor-pointer bg-sky-50 text-sky-700 hover:bg-sky-100">
+          ความทรงจำดีๆ
+        </button>
+      </div>
+
+      <div id="letterCardContainer" class="rounded-2xl bg-gradient-to-br from-sky-50/90 via-white to-cyan-50/80 border border-sky-100 p-6 sm:p-7 shadow-inner min-h-[190px] flex flex-col justify-between">
+        <div id="letterContent" class="fade-slide-in space-y-3">
+          <div class="flex items-center justify-between gap-2">
+            <span id="letterBadge" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-sky-100 text-sky-700 text-xs font-semibold">
+              🩵 ข้อความบอกความรู้สึก
+            </span>
+            <span id="letterPageIndicator" class="text-xs text-slate-400 font-medium">1 / 3</span>
+          </div>
+          <h3 id="letterTitle" class="font-display text-lg sm:text-xl font-bold text-slate-800"></h3>
+          <p id="letterBody" class="text-slate-600 text-sm sm:text-base leading-relaxed whitespace-pre-line"></p>
+        </div>
+
+        <div class="pt-6 mt-4 border-t border-sky-100 flex items-center justify-between gap-3">
+          <button id="prevLetterBtn" type="button" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-white hover:bg-sky-50 text-sky-700 border border-sky-200 text-sm font-medium transition active:scale-95 cursor-pointer">
+            ← ข้อความก่อนหน้า
+          </button>
+          <button id="nextLetterBtn" type="button" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-sm font-medium transition active:scale-95 cursor-pointer">
+            ข้อความถัดไป →
+          </button>
+        </div>
+      </div>
+
+      <div class="text-right text-sm text-sky-800/80">
+        จาก <span id="displaySender" class="font-semibold text-sky-900">คนของเธอ</span> 💙
+      </div>
+    </section>
+  </main>
+
+  <!-- โมดอลใส่รหัสผ่านผู้ดูแล (Admin PIN) -->
+  <div id="pinModal" class="fixed inset-0 z-[10000] hidden items-center justify-center p-4 bg-slate-900/50 backdrop-blur-sm">
+    <div class="glass-card w-full max-w-sm rounded-3xl p-6 space-y-4 text-center">
+      <div class="w-12 h-12 rounded-2xl bg-sky-100 text-sky-700 flex items-center justify-center text-2xl mx-auto">🔐</div>
+      <div>
+        <h3 class="font-display text-lg font-bold text-slate-800">ยืนยันตัวตนผู้สร้าง</h3>
+        <p class="text-xs text-slate-500 mt-1">ใส่รหัสผ่านเพื่อเข้าแก้ไขข้อความ</p>
+      </div>
+      <form id="pinForm" class="space-y-3">
+        <input id="pinInput" type="password" inputmode="numeric" placeholder="กรอกรหัสผ่าน" class="w-full px-4 py-2.5 rounded-xl border border-sky-200 bg-white text-center text-base tracking-widest focus:outline-none focus:ring-2 focus:ring-sky-400" required />
+        <p id="pinError" class="text-xs text-rose-500 hidden">รหัสผ่านไม่ถูกต้อง ลองใหม่อีกครั้งนะครับ</p>
+        <div class="flex gap-2 pt-1">
+          <button id="cancelPinBtn" type="button" class="flex-1 px-4 py-2 rounded-xl border border-sky-200 text-sky-700 text-sm font-medium hover:bg-sky-50 cursor-pointer">
+            ยกเลิก
+          </button>
+          <button type="submit" class="flex-1 px-4 py-2 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-sm font-semibold cursor-pointer">
+            เข้าสู่การแก้ไข
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- โมดอลแก้ไขข้อความทุกจุดในเว็บ -->
+  <div id="customizeModal" class="fixed inset-0 z-[9999] hidden items-center justify-center p-4 bg-slate-900/45 backdrop-blur-sm">
+    <div class="glass-card w-full max-w-2xl rounded-3xl p-5 sm:p-7 space-y-4 max-h-[90vh] flex flex-col">
+      <div class="flex items-center justify-between border-b border-sky-100 pb-3 shrink-0">
+        <div>
+          <h3 class="font-display text-lg sm:text-xl font-bold text-slate-800">ปรับแต่งข้อความทั้งหมดในเว็บ</h3>
+          <p class="text-xs text-slate-500">แก้ไขได้ทุกจุดและบันทึกอัตโนมัติในเบราว์เซอร์</p>
+        </div>
+        <button id="closeCustomizeBtn" type="button" class="w-9 h-9 rounded-full bg-sky-50 hover:bg-sky-100 text-slate-600 flex items-center justify-center cursor-pointer" aria-label="ปิดหน้าต่าง">
+          ✕
+        </button>
+      </div>
+
+      <form id="customizeForm" class="space-y-5 overflow-y-auto pr-1 flex-1">
+        <!-- หมวด 0: รหัสผ่านผู้ดูแล -->
+        <div class="space-y-2 p-4 rounded-2xl bg-amber-50/80 border border-amber-200">
+          <h4 class="text-sm font-bold text-amber-900">🔐 รหัสผ่านสำหรับแก้ไขข้อความ (Admin PIN)</h4>
+          <input id="inputAdminPin" type="text" required class="w-full px-3 py-2 rounded-xl border border-amber-200 bg-white text-sm" placeholder="ตั้งรหัสผ่านใหม่ (ค่าเริ่มต้น: 1234)" />
+          <p class="text-xs text-amber-700">จำรหัสนี้ไว้ให้ดี คนอื่นที่ไม่มีรหัสจะไม่สามารถแก้ไขข้อความได้</p>
+        </div>
+
+        <!-- หมวด 1: หน้าหลัก -->
+        <div class="space-y-3 p-4 rounded-2xl bg-sky-50/70 border border-sky-100">
+          <h4 class="text-sm font-bold text-sky-900">1. หน้าคำขอหลัก</h4>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">ชื่อคนพิเศษ (ผู้รับ)</label>
+              <input id="inputRecipient" type="text" required class="w-full px-3 py-2 rounded-xl border border-sky-200 bg-white text-sm" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">ชื่อผู้ส่ง</label>
+              <input id="inputSender" type="text" required class="w-full px-3 py-2 rounded-xl border border-sky-200 bg-white text-sm" />
+            </div>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">หัวข้อคำขอหลัก</label>
+            <input id="inputHeadline" type="text" required class="w-full px-3 py-2 rounded-xl border border-sky-200 bg-white text-sm" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">ข้อความเกริ่นนำ</label>
+            <textarea id="inputSubheadline" rows="2" class="w-full px-3 py-2 rounded-xl border border-sky-200 bg-white text-sm"></textarea>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">ข้อความปุ่มตกลง</label>
+              <input id="inputAcceptText" type="text" class="w-full px-3 py-2 rounded-xl border border-sky-200 bg-white text-sm" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">ข้อความปุ่มขอคิดดูก่อน</label>
+              <input id="inputMaybeText" type="text" class="w-full px-3 py-2 rounded-xl border border-sky-200 bg-white text-sm" />
+            </div>
+          </div>
+        </div>
+
+        <!-- หมวด 2: หน้าเฉลิมฉลอง -->
+        <div class="space-y-3 p-4 rounded-2xl bg-sky-50/70 border border-sky-100">
+          <h4 class="text-sm font-bold text-sky-900">2. ข้อความเมื่อกดตกลง</h4>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">หัวข้อเฉลิมฉลอง</label>
+            <input id="inputCelebrateTitle" type="text" class="w-full px-3 py-2 rounded-xl border border-sky-200 bg-white text-sm" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">ข้อความเฉลิมฉลอง</label>
+            <textarea id="inputCelebrateBody" rows="2" class="w-full px-3 py-2 rounded-xl border border-sky-200 bg-white text-sm"></textarea>
+          </div>
+        </div>
+
+        <!-- หมวด 3: หน้าสแกนนิ้ว & ซองจดหมาย -->
+        <div class="space-y-3 p-4 rounded-2xl bg-sky-50/70 border border-sky-100">
+          <h4 class="text-sm font-bold text-sky-900">3. หน้าสแกนนิ้ว &amp; ซองจดหมาย</h4>
+          <label class="flex items-center justify-between gap-3 p-3 rounded-xl bg-white border border-sky-200 cursor-pointer">
+            <div>
+              <div class="text-sm font-semibold text-slate-800">เปิดใช้งานระบบสแกนนิ้ว</div>
+              <div class="text-xs text-slate-500">หากปิดไว้ จะเข้าหน้าคำขอได้ทันที</div>
+            </div>
+            <input id="inputFingerprintEnabled" type="checkbox" class="w-5 h-5 accent-sky-600 rounded cursor-pointer" />
+          </label>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">หัวข้อหน้าสแกนนิ้ว</label>
+              <input id="inputGateTitle" type="text" class="w-full px-3 py-2 rounded-xl border border-sky-200 bg-white text-sm" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">คำอธิบายหน้าสแกนนิ้ว</label>
+              <input id="inputGateDesc" type="text" class="w-full px-3 py-2 rounded-xl border border-sky-200 bg-white text-sm" />
+            </div>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">หัวข้อโซนจดหมายรัก</label>
+            <input id="inputSectionTitle" type="text" class="w-full px-3 py-2 rounded-xl border border-sky-200 bg-white text-sm" />
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">ข้อความบนซองจดหมาย</label>
+              <input id="inputEnvelopeTitle" type="text" class="w-full px-3 py-2 rounded-xl border border-sky-200 bg-white text-sm" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">คำอธิบายใต้ชื่อซอง</label>
+              <input id="inputEnvelopeSubtitle" type="text" class="w-full px-3 py-2 rounded-xl border border-sky-200 bg-white text-sm" />
+            </div>
+          </div>
+        </div>
+
+        <!-- หมวด 4: แก้ไขจดหมายทุกใบทุกหมวด -->
+        <div class="space-y-3 p-4 rounded-2xl bg-sky-50/70 border border-sky-100">
+          <h4 class="text-sm font-bold text-sky-900">4. ข้อความในจดหมายทุกใบ (ความรู้สึก / กำลังใจ / ความทรงจำ)</h4>
+          <div id="dynamicLettersEditor" class="space-y-3"></div>
+        </div>
+
+        <div class="flex flex-wrap items-center justify-between gap-2 pt-3 border-t border-sky-100 sticky bottom-0 bg-white/95 pb-1">
+          <button id="resetDefaultBtn" type="button" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-medium text-slate-600 hover:bg-slate-100 transition cursor-pointer">
+            คืนค่าเริ่มต้น
+          </button>
+          <div class="flex items-center gap-2">
+            <button id="cancelCustomizeBtn" type="button" class="px-4 py-2 rounded-xl border border-sky-200 text-sky-700 text-sm font-medium hover:bg-sky-50 transition cursor-pointer">
+              ยกเลิก
+            </button>
+            <button type="submit" class="px-5 py-2 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-sm font-semibold shadow-sm transition cursor-pointer">
+              บันทึกทั้งหมด
+            </button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    const STORAGE_KEY = 'sky_love_proposal_v3';
+
+    const defaultData = {
+      adminPin: '1234', // รหัสผ่านเริ่มต้นสำหรับแก้ไขข้อความ
+      fingerprintEnabled: true,
+      gateTitle: 'สแกนนิ้วเพื่อเปิดจดหมายรัก',
+      gateDesc: 'กดค้างที่ลายนิ้วมือด้านล่างเพื่อยืนยันตัวตนของคนพิเศษ 💙',
+      recipient: 'คนพิเศษของเค้า',
+      sender: 'คนของเธอ',
+      headline: 'เป็นแฟนกันนะ 💙',
+      subheadline: 'ตั้งแต่มีเธอเข้ามาในวันธรรมดา ท้องฟ้าของเค้าก็สดใสขึ้นทุกวันเลย อยากมีเธออยู่ข้างๆ กันไปนานๆ นะ',
+      acceptText: 'ตกลง 💙',
+      maybeText: 'ขอคิดดูก่อน',
+      celebrateTitle: 'เย้! เราเป็นแฟนกันแล้วนะ Rak ter na',
+      celebrateBody: 'ขอบคุณที่ให้โอกาสเค้าได้รักเเละดูเเลเธอนะ รักเธอที่สุด 💙',
+      sectionTitle: 'ข้อความดีๆ ที่อยากให้เธออ่าน',
+      envelopeTitle: 'เค้ารักเธอนะ เป็นแฟนกะเค้าเถอะน้าๆๆๆ',
+      envelopeSubtitle: 'แตะเพื่อเปิดอ่านข้อความข้างในได้เลย',
+      letters: {
+        feeling: [
+          {
+            badge: '🩵 ข้อความบอกความรู้สึก',
+            title: 'เธอคือความสบายใจของเค้า',
+            body: 'ไม่รู้ว่าชอบเธอตั้งแต่ตอนไหน รู้แค่ว่าเวลาได้คุยกับเธอ เค้าก็มีความสุขมากๆเลย'
+          },
+          {
+            badge: '🩵 ข้อความบอกความรู้สึก',
+            title: 'ขอบคุณที่เข้ามาในชีวิต',
+            body: ' แค่เป็นเธอในแบบที่เป็นอยู่ เค้าก็ชอบมากๆ แล้ว'
+          },
+          {
+            badge: '🩵 ข้อความบอกความรู้สึก',
+            title: 'เค้าอยากอยู่ข้างเธอไปตลอดเลยน้าา',
+            body: ' ไม่ว่าวันไหนที่เธอรู็สึกไม่ดี หรือ ไม่สบายใจ เค้าอยู่ข้างเธอเสมอ '
+          }
+        ],
+        support: [
+          {
+            badge: '🌤️ ข้อความให้กำลังใจ',
+            title: 'วันที่เหนื่อย กลับมาพักที่ตรงนี้นะ',
+            body: 'ถ้าวันไหนที่เธอเหนื่อยเกินไป จำไว้นะว่ายังมีพื้นที่สีฟ้าเล็กๆ ตรงนี้ที่พร้อมรับฟังและอยู่ข้างเธอเสมอ'
+          },
+          {
+            badge: '🌤️ ข้อความให้กำลังใจ',
+            title: 'เก่งมากแล้วนะวันนี้',
+            body: 'เธอเก่งที่สุดในโลกเลย เค้ารักเธอนะ '
+          }
+        ],
+        memories: [
+          {
+            badge: '🫧 ความทรงจำดีๆ',
+            title: 'บทสนทนาที่ยาวจนลืมเวลา',
+            body: 'ชอบทุกครั้งที่คุยกันเรื่องเล็กๆ น้อยๆ แล้วหัวเราะไปด้วยกัน มันเป็นความทรงจำที่เปิดอ่านทีไรก็ยิ้มตาม'
+          },
+          {
+            badge: '🫧 ความทรงจำดีๆ',
+            title: 'ท้องฟ้าสีฟ้าวันนั้น',
+            body: 'หวังว่าหน้านี้จะเป็นจุดเริ่มต้นของอัลบั้มความทรงจำอีกหลายร้อยหน้า ที่เรามีด้วยกันนะ'
+          }
+        ]
+      }
+    };
+
+    function clone(obj) {
+      return JSON.parse(JSON.stringify(obj));
+    }
+
+    function loadData() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return clone(defaultData);
+        const parsed = JSON.parse(raw);
+        return {
+          ...clone(defaultData),
+          ...parsed,
+          adminPin: parsed?.adminPin ? String(parsed.adminPin) : defaultData.adminPin,
+          fingerprintEnabled: typeof parsed?.fingerprintEnabled === 'boolean' ? parsed.fingerprintEnabled : true,
+          letters: {
+            feeling: Array.isArray(parsed?.letters?.feeling) && parsed.letters.feeling.length ? parsed.letters.feeling : clone(defaultData.letters.feeling),
+            support: Array.isArray(parsed?.letters?.support) && parsed.letters.support.length ? parsed.letters.support : clone(defaultData.letters.support),
+            memories: Array.isArray(parsed?.letters?.memories) && parsed.letters.memories.length ? parsed.letters.memories : clone(defaultData.letters.memories)
+          }
+        };
+      } catch (err) {
+        return clone(defaultData);
+      }
+    }
+
+    function saveData(data) {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+      } catch (err) {
+        console.error(err);
+      }
+    }
+
+    let state = loadData();
+    let currentTab = 'feeling';
+    let currentIndex = 0;
+    let maybeClickCount = 0;
+    let envelopeOpen = false;
+    let isUnlocked = !state.fingerprintEnabled;
+
+    let toastTimer = null;
+    function showToast(message) {
+      const toast = document.getElementById('toast');
+      const toastText = document.getElementById('toastText');
+      toastText.textContent = message;
+      toast.classList.remove('opacity-0', '-translate-y-3');
+      toast.classList.add('opacity-100', 'translate-y-0');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        toast.classList.add('opacity-0', '-translate-y-3');
+        toast.classList.remove('opacity-100', 'translate-y-0');
+      }, 2400);
+    }
+
+    function renderAllTexts() {
+      document.title = state.headline || 'เป็นแฟนกันนะ 💙';
+      document.getElementById('displayGateTitle').textContent = state.gateTitle;
+      document.getElementById('displayGateDesc').textContent = state.gateDesc;
+      document.getElementById('displayRecipient').textContent = state.recipient;
+      document.getElementById('displaySender').textContent = state.sender;
+      document.getElementById('displayHeadline').textContent = state.headline;
+      document.getElementById('displaySubheadline').textContent = state.subheadline;
+      document.getElementById('acceptBtn').textContent = state.acceptText;
+      document.getElementById('maybeBtn').textContent = state.maybeText;
+      document.getElementById('displayCelebrateTitle').textContent = state.celebrateTitle;
+      document.getElementById('displayCelebrateBody').textContent = state.celebrateBody;
+      document.getElementById('displaySectionTitle').textContent = state.sectionTitle;
+      document.getElementById('displayEnvelopeTitle').textContent = state.envelopeTitle;
+      document.getElementById('displayEnvelopeSubtitle').textContent = state.envelopeSubtitle;
+      renderLetter();
+    }
+
+    function renderLetter() {
+      const list = state.letters[currentTab] || [];
+      if (!list.length) return;
+      if (currentIndex >= list.length) currentIndex = 0;
+      if (currentIndex < 0) currentIndex = list.length - 1;
+
+      const item = list[currentIndex];
+      const content = document.getElementById('letterContent');
+      content.classList.remove('fade-slide-in');
+      void content.offsetWidth;
+      content.classList.add('fade-slide-in');
+
+      document.getElementById('letterBadge').textContent = item.badge || '💙';
+      document.getElementById('letterTitle').textContent = item.title || '';
+      document.getElementById('letterBody').textContent = item.body || '';
+      document.getElementById('letterPageIndicator').textContent = `${currentIndex + 1} / ${list.length}`;
+
+      document.querySelectorAll('.letter-tab').forEach(btn => {
+        const active = btn.dataset.tab === currentTab;
+        btn.className = active
+          ? 'letter-tab px-4 py-2 rounded-xl text-sm font-medium transition cursor-pointer bg-sky-600 text-white shadow-sm'
+          : 'letter-tab px-4 py-2 rounded-xl text-sm font-medium transition cursor-pointer bg-sky-50 text-sky-700 hover:bg-sky-100';
+      });
+    }
+
+    function initFloatingHearts() {
+      const container = document.getElementById('floatingHearts');
+      const icons = ['💙', '🩵', '🫧', '✨'];
+      for (let i = 0; i < 16; i++) {
+        const span = document.createElement('span');
+        span.className = 'heart-particle';
+        span.textContent = icons[i % icons.length];
+        span.style.left = `${Math.random() * 100}%`;
+        span.style.fontSize = `${14 + Math.random() * 18}px`;
+        span.style.animationDuration = `${10 + Math.random() * 12}s`;
+        span.style.animationDelay = `${Math.random() * 10}s`;
+        container.appendChild(span);
+      }
+    }
+
+    function launchConfetti() {
+      const canvas = document.getElementById('confettiCanvas');
+      const ctx = canvas.getContext('2d');
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+
+      const colors = ['#0284c7', '#38bdf8', '#7dd3fc', '#bae6fd', '#22d3ee', '#ffffff'];
+      const particles = Array.from({ length: 120 }, () => ({
+        x: canvas.width / 2 + (Math.random() - 0.5) * 200,
+        y: canvas.height / 2,
+        vx: (Math.random() - 0.5) * 14,
+        vy: -Math.random() * 14 - 4,
+        size: 6 + Math.random() * 6,
+        color: colors[Math.floor(Math.random() * colors.length)],
+        rotation: Math.random() * Math.PI * 2,
+        vRot: (Math.random() - 0.5) * 0.25,
+        life: 1
+      }));
+
+      function frame() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        let alive = false;
+        particles.forEach(p => {
+          if (p.life <= 0) return;
+          alive = true;
+          p.x += p.vx;
+          p.y += p.vy;
+          p.vy += 0.32;
+          p.rotation += p.vRot;
+          p.life -= 0.012;
+          ctx.save();
+          ctx.globalAlpha = Math.max(0, p.life);
+          ctx.translate(p.x, p.y);
+          ctx.rotate(p.rotation);
+          ctx.fillStyle = p.color;
+          ctx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size * 0.7);
+          ctx.restore();
+        });
+        if (alive) requestAnimationFrame(frame);
+        else ctx.clearRect(0, 0, canvas.width, canvas.height);
+      }
+      requestAnimationFrame(frame);
+    }
+
+    let audioCtx = null;
+    function playChime(freq = 660, duration = 0.16) {
+      try {
+        const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+        if (!AudioContextClass) return;
+        if (!audioCtx) audioCtx = new AudioContextClass();
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+        gain.gain.setValueAtTime(0.001, audioCtx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.06, audioCtx.currentTime + 0.02);
+        gain.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + duration);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start();
+        osc.stop(audioCtx.currentTime + duration + 0.02);
+      } catch (_) {}
+    }
+
+    const fingerprintGate = document.getElementById('fingerprintGate');
+    const fingerprintHoldBtn = document.getElementById('fingerprintHoldBtn');
+    const scanProgressCircle = document.getElementById('scanProgressCircle');
+    const scanLaser = document.getElementById('scanLaser');
+    const scanStatusText = document.getElementById('scanStatusText');
+    const fingerprintSvg = document.getElementById('fingerprintSvg');
+    const RING_CIRCUMFERENCE = 2 * Math.PI * 68;
+
+    let scanProgress = 0;
+    let isHoldingScan = false;
+    let scanRafId = null;
+    let lastTickMilestone = 0;
+
+    function setScanProgress(pct) {
+      scanProgress = Math.max(0, Math.min(100, pct));
+      const offset = RING_CIRCUMFERENCE * (1 - scanProgress / 100);
+      scanProgressCircle.style.strokeDashoffset = offset.toFixed(2);
+      scanStatusText.textContent = isHoldingScan
+        ? `กำลังสแกนลายนิ้วมือ... ${Math.round(scanProgress)}%`
+        : `พร้อมสแกน (${Math.round(scanProgress)}%)`;
+    }
+
+    function syncGateVisibility() {
+      if (!state.fingerprintEnabled || isUnlocked) {
+        fingerprintGate.classList.add('opacity-0', 'pointer-events-none');
+        setTimeout(() => {
+          if (!state.fingerprintEnabled || isUnlocked) {
+            fingerprintGate.classList.add('hidden');
+          }
+        }, 420);
+      } else {
+        fingerprintGate.classList.remove('hidden');
+        requestAnimationFrame(() => {
+          fingerprintGate.classList.remove('opacity-0', 'pointer-events-none');
+        });
+      }
+    }
+
+    function completeFingerprintUnlock() {
+      isHoldingScan = false;
+      if (scanRafId) cancelAnimationFrame(scanRafId);
+      scanLaser.classList.add('hidden');
+      setScanProgress(100);
+      scanStatusText.textContent = 'ยืนยันตัวตนสำเร็จ! กำลังเปิดจดหมายรัก 💙';
+      scanProgressCircle.setAttribute('stroke', '#0ea5e9');
+      fingerprintSvg.classList.replace('text-sky-600', 'text-cyan-600');
+      playChime(784, 0.22);
+      setTimeout(() => playChime(1046.5, 0.35), 110);
+      if (navigator.vibrate) navigator.vibrate([35, 40, 60]);
+      isUnlocked = true;
+      setTimeout(() => {
+        syncGateVisibility();
+        launchConfetti();
+      }, 360);
+    }
+
+    function scanLoop() {
+      if (!isHoldingScan) return;
+      scanProgress += 2.2;
+      const milestone = Math.floor(scanProgress / 25);
+      if (milestone > lastTickMilestone && milestone < 4) {
+        lastTickMilestone = milestone;
+        playChime(520 + milestone * 85, 0.08);
+        if (navigator.vibrate) navigator.vibrate(18);
+      }
+      setScanProgress(scanProgress);
+      if (scanProgress >= 100) {
+        completeFingerprintUnlock();
+        return;
+      }
+      scanRafId = requestAnimationFrame(scanLoop);
+    }
+
+    function startScanHold(e) {
+      if (e) e.preventDefault();
+      if (isUnlocked) return;
+      isHoldingScan = true;
+      lastTickMilestone = Math.floor(scanProgress / 25);
+      scanLaser.classList.remove('hidden');
+      scanProgressCircle.setAttribute('stroke', '#0284c7');
+      playChime(480, 0.1);
+      if (scanRafId) cancelAnimationFrame(scanRafId);
+      scanRafId = requestAnimationFrame(scanLoop);
+    }
+
+    function stopScanHold() {
+      if (!isHoldingScan) return;
+      isHoldingScan = false;
+      if (scanRafId) cancelAnimationFrame(scanRafId);
+      scanLaser.classList.add('hidden');
+      if (scanProgress < 100) {
+        scanStatusText.textContent = `ค้างไว้อีกนิดนะ (${Math.round(scanProgress)}%)`;
+      }
+    }
+
+    fingerprintHoldBtn.addEventListener('pointerdown', startScanHold);
+    window.addEventListener('pointerup', stopScanHold);
+    window.addEventListener('pointercancel', stopScanHold);
+
+    document.getElementById('quickUnlockBtn').addEventListener('click', completeFingerprintUnlock);
+    document.getElementById('retryScanBtn').addEventListener('click', () => {
+      isHoldingScan = false;
+      if (scanRafId) cancelAnimationFrame(scanRafId);
+      scanLaser.classList.add('hidden');
+      lastTickMilestone = 0;
+      setScanProgress(0);
+      scanStatusText.textContent = 'พร้อมสแกน (0%)';
+    });
+
+    document.getElementById('lockAgainBtn').addEventListener('click', () => {
+      state.fingerprintEnabled = true;
+      saveData(state);
+      isUnlocked = false;
+      setScanProgress(0);
+      syncGateVisibility();
+      showToast('ล็อกหน้าจอสแกนนิ้วเรียบร้อย 🔒');
+    });
+
+    const acceptBtn = document.getElementById('acceptBtn');
+    const maybeBtn = document.getElementById('maybeBtn');
+    const actionButtons = document.getElementById('actionButtons');
+    const celebrationBox = document.getElementById('celebrationBox');
+
+    acceptBtn.addEventListener('click', () => {
+      actionButtons.classList.add('hidden');
+      celebrationBox.classList.remove('hidden');
+      launchConfetti();
+      playChime(784, 0.25);
+      setTimeout(() => playChime(1046.5, 0.4), 130);
+    });
+
+    document.getElementById('replayConfettiBtn').addEventListener('click', launchConfetti);
+    document.getElementById('resetProposalBtn').addEventListener('click', () => {
+      celebrationBox.classList.add('hidden');
+      actionButtons.classList.remove('hidden');
+      maybeBtn.style.transform = 'translate(0, 0)';
+      maybeClickCount = 0;
+    });
+
+    function dodgeMaybeButton() {
+      maybeClickCount++;
+      const x = (Math.random() - 0.5) * 180;
+      const y = (Math.random() - 0.5) * 90;
+      maybeBtn.style.transform = `translate(${x}px, ${y}px)`;
+      if (maybeClickCount >= 3) {
+        showToast('กด "ตกลง 💙" เถอะนะ นะๆๆ');
+      }
+    }
+    maybeBtn.addEventListener('mouseenter', dodgeMaybeButton);
+    maybeBtn.addEventListener('click', dodgeMaybeButton);
+
+    const envelopeCard = document.getElementById('envelopeCard');
+    const envelopeBtnText = document.getElementById('envelopeBtnText');
+    const envelopeBtnIcon = document.getElementById('envelopeBtnIcon');
+
+    function toggleEnvelope() {
+      envelopeOpen = !envelopeOpen;
+      envelopeCard.classList.toggle('envelope-open', envelopeOpen);
+      envelopeBtnText.textContent = envelopeOpen ? 'พับซองจดหมาย' : 'เปิดซองจดหมาย';
+      envelopeBtnIcon.textContent = envelopeOpen ? '💌' : '✉️';
+      if (envelopeOpen) playChime(659.25, 0.15);
+    }
+    document.getElementById('toggleEnvelopeBtn').addEventListener('click', toggleEnvelope);
+    envelopeCard.addEventListener('click', toggleEnvelope);
+
+    document.querySelectorAll('.letter-tab').forEach(btn => {
+      btn.addEventListener('click', () => {
+        currentTab = btn.dataset.tab;
+        currentIndex = 0;
+        renderLetter();
+      });
+    });
+
+    document.getElementById('prevLetterBtn').addEventListener('click', () => {
+      currentIndex--;
+      renderLetter();
+    });
+    document.getElementById('nextLetterBtn').addEventListener('click', () => {
+      currentIndex++;
+      renderLetter();
+    });
+
+    // ระบบล็อกรหัสผ่านก่อนเข้าหน้าแก้ไข
+    const pinModal = document.getElementById('pinModal');
+    const pinInput = document.getElementById('pinInput');
+    const pinError = document.getElementById('pinError');
+
+    function openPinModal() {
+      pinInput.value = '';
+      pinError.classList.add('hidden');
+      pinModal.classList.remove('hidden');
+      pinModal.classList.add('flex');
+      setTimeout(() => pinInput.focus(), 100);
+    }
+
+    function closePinModal() {
+      pinModal.classList.add('hidden');
+      pinModal.classList.remove('flex');
+    }
+
+    document.getElementById('openCustomizeBtn').addEventListener('click', openPinModal);
+    document.getElementById('cancelPinBtn').addEventListener('click', closePinModal);
+    pinModal.addEventListener('click', (e) => {
+      if (e.target === pinModal) closePinModal();
+    });
+
+    document.getElementById('pinForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      if (pinInput.value.trim() === String(state.adminPin)) {
+        closePinModal();
+        openCustomizeModal();
+      } else {
+        pinError.classList.remove('hidden');
+        pinInput.select();
+      }
+    });
+
+    // โมดอลปรับแต่งข้อความทั้งหมด
+    const customizeModal = document.getElementById('customizeModal');
+    const dynamicLettersEditor = document.getElementById('dynamicLettersEditor');
+    const categoryNames = {
+      feeling: 'หมวดความรู้สึก',
+      support: 'หมวดกำลังใจ',
+      memories: 'หมวดความทรงจำดีๆ'
+    };
+
+    function buildLettersEditor() {
+      dynamicLettersEditor.innerHTML = '';
+      ['feeling', 'support', 'memories'].forEach(cat => {
+        const list = state.letters[cat] || [];
+        list.forEach((item, idx) => {
+          const box = document.createElement('div');
+          box.className = 'p-3 rounded-xl bg-white border border-sky-200 space-y-2';
+          box.innerHTML = `
+            <div class="text-xs font-bold text-sky-700">${categoryNames[cat]} - ใบที่ ${idx + 1}</div>
+            <input type="text" data-cat="${cat}" data-idx="${idx}" data-field="badge" class="letter-edit-input w-full px-3 py-1.5 rounded-lg border border-sky-100 text-xs" placeholder="ป้ายกำกับ" />
+            <input type="text" data-cat="${cat}" data-idx="${idx}" data-field="title" class="letter-edit-input w-full px-3 py-1.5 rounded-lg border border-sky-100 text-sm font-medium" placeholder="หัวข้อจดหมาย" />
+            <textarea rows="2" data-cat="${cat}" data-idx="${idx}" data-field="body" class="letter-edit-input w-full px-3 py-1.5 rounded-lg border border-sky-100 text-sm" placeholder="เนื้อหาจดหมาย"></textarea>
+          `;
+          box.querySelector('[data-field="badge"]').value = item.badge || '';
+          box.querySelector('[data-field="title"]').value = item.title || '';
+          box.querySelector('[data-field="body"]').value = item.body || '';
+          dynamicLettersEditor.appendChild(box);
+        });
+      });
+    }
+
+    function openCustomizeModal() {
+      document.getElementById('inputAdminPin').value = state.adminPin;
+      document.getElementById('inputRecipient').value = state.recipient;
+      document.getElementById('inputSender').value = state.sender;
+      document.getElementById('inputHeadline').value = state.headline;
+      document.getElementById('inputSubheadline').value = state.subheadline;
+      document.getElementById('inputAcceptText').value = state.acceptText;
+      document.getElementById('inputMaybeText').value = state.maybeText;
+      document.getElementById('inputCelebrateTitle').value = state.celebrateTitle;
+      document.getElementById('inputCelebrateBody').value = state.celebrateBody;
+      document.getElementById('inputFingerprintEnabled').checked = state.fingerprintEnabled;
+      document.getElementById('inputGateTitle').value = state.gateTitle;
+      document.getElementById('inputGateDesc').value = state.gateDesc;
+      document.getElementById('inputSectionTitle').value = state.sectionTitle;
+      document.getElementById('inputEnvelopeTitle').value = state.envelopeTitle;
+      document.getElementById('inputEnvelopeSubtitle').value = state.envelopeSubtitle;
+
+      buildLettersEditor();
+      customizeModal.classList.remove('hidden');
+      customizeModal.classList.add('flex');
+    }
+
+    function closeCustomizeModal() {
+      customizeModal.classList.add('hidden');
+      customizeModal.classList.remove('flex');
+    }
+
+    document.getElementById('closeCustomizeBtn').addEventListener('click', closeCustomizeModal);
+    document.getElementById('cancelCustomizeBtn').addEventListener('click', closeCustomizeModal);
+
+    customizeModal.addEventListener('click', (e) => {
+      if (e.target === customizeModal) closeCustomizeModal();
+    });
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        if (!pinModal.classList.contains('hidden')) closePinModal();
+        if (!customizeModal.classList.contains('hidden')) closeCustomizeModal();
+      }
+    });
+
+    document.getElementById('customizeForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      state.adminPin = document.getElementById('inputAdminPin').value.trim() || defaultData.adminPin;
+      state.recipient = document.getElementById('inputRecipient').value.trim() || defaultData.recipient;
+      state.sender = document.getElementById('inputSender').value.trim() || defaultData.sender;
+      state.headline = document.getElementById('inputHeadline').value.trim() || defaultData.headline;
+      state.subheadline = document.getElementById('inputSubheadline').value.trim();
+      state.acceptText = document.getElementById('inputAcceptText').value.trim() || defaultData.acceptText;
+      state.maybeText = document.getElementById('inputMaybeText').value.trim() || defaultData.maybeText;
+      state.celebrateTitle = document.getElementById('inputCelebrateTitle').value.trim() || defaultData.celebrateTitle;
+      state.celebrateBody = document.getElementById('inputCelebrateBody').value.trim();
+      state.fingerprintEnabled = document.getElementById('inputFingerprintEnabled').checked;
+      state.gateTitle = document.getElementById('inputGateTitle').value.trim() || defaultData.gateTitle;
+      state.gateDesc = document.getElementById('inputGateDesc').value.trim() || defaultData.gateDesc;
+      state.sectionTitle = document.getElementById('inputSectionTitle').value.trim() || defaultData.sectionTitle;
+      state.envelopeTitle = document.getElementById('inputEnvelopeTitle').value.trim() || defaultData.envelopeTitle;
+      state.envelopeSubtitle = document.getElementById('inputEnvelopeSubtitle').value.trim() || defaultData.envelopeSubtitle;
+
+      document.querySelectorAll('.letter-edit-input').forEach(input => {
+        const { cat, idx, field } = input.dataset;
+        if (state.letters[cat] && state.letters[cat][idx]) {
+          state.letters[cat][idx][field] = input.value;
+        }
+      });
+
+      saveData(state);
+      renderAllTexts();
+      syncGateVisibility();
+      closeCustomizeModal();
+      showToast('บันทึกข้อความทั้งหมดเรียบร้อยแล้ว 💙');
+    });
+
+    document.getElementById('resetDefaultBtn').addEventListener('click', () => {
+      state = clone(defaultData);
+      saveData(state);
+      renderAllTexts();
+      syncGateVisibility();
+      openCustomizeModal();
+      showToast('คืนค่าเริ่มต้นเรียบร้อยแล้ว');
+    });
+
+    initFloatingHearts();
+    renderAllTexts();
+    syncGateVisibility();
+  </script>
+</body>
+</html>
